@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT & Collaboration Quiz - ITSH2301</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            /* Prevent text selection */
+            user-select: none; 
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-label {
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+        }
+        input[type="radio"]:checked + .option-label {
+            background-color: #eff6ff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-800 flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md p-4">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold">ITSH2301: ICT & Collaboration Quiz</h1>
+            <div id="tab-counter-badge" class="hidden bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Tab Switches: <span id="tab-count-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow flex items-center justify-center p-4">
+        <div class="max-w-3xl w-full bg-white rounded-xl shadow-lg overflow-hidden relative">
+            
+            <!-- Custom Modal for Tab Switch Warning -->
+            <div id="warning-modal" class="hidden absolute inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center fade-in">
+                <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Warning!</h3>
+                    <div class="mt-2 text-sm text-gray-500">
+                        <p>You have switched tabs or left the quiz window. This action has been recorded.</p>
+                    </div>
+                    <div class="mt-4">
+                        <button onclick="closeWarningModal()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:text-sm">
+                            I Understand
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Screen 1: Registration -->
+            <div id="screen-registration" class="p-8 fade-in">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900">Course Assessment</h2>
+                    <p class="text-gray-500 mt-2">ICT, Productivity Tools, Visual Design & Collaborative Development</p>
+                </div>
+
+                <div class="space-y-6 max-w-md mx-auto">
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-yellow-700">
+                                    <strong>Academic Integrity Notice:</strong> Switching tabs or leaving the window during the quiz is prohibited. A counter will track any attempts to do so.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="student-name" class="block text-sm font-medium text-gray-700">Full Name</label>
+                        <input type="text" id="student-name" placeholder="e.g. John Doe" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                    </div>
+                    <div>
+                        <label for="student-section" class="block text-sm font-medium text-gray-700">Section</label>
+                        <input type="text" id="student-section" placeholder="e.g. BSIT-3A" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm" required>
+                    </div>
+                    <button onclick="startQuiz()" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                        Start Quiz
+                    </button>
+                    <p id="reg-error" class="text-red-500 text-sm text-center hidden">Please enter both your name and section.</p>
+                </div>
+            </div>
+
+            <!-- Screen 2: Quiz -->
+            <div id="screen-quiz" class="hidden flex-col h-full fade-in">
+                <!-- Progress Bar -->
+                <div class="bg-gray-200 h-2 w-full">
+                    <div id="progress-bar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 0%"></div>
+                </div>
+                
+                <div class="p-6 sm:p-8 flex-grow">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-sm font-semibold text-gray-500 uppercase tracking-wider" id="question-tracker">Question 1 of 50</span>
+                    </div>
+                    
+                    <h3 id="question-text" class="text-xl sm:text-2xl font-bold text-gray-900 mb-6">Question text goes here</h3>
+                    
+                    <div id="options-container" class="space-y-3">
+                        <!-- Options injected here -->
+                    </div>
+                </div>
+                
+                <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end">
+                    <button id="next-btn" onclick="nextQuestion()" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        Next Question
+                    </button>
+                </div>
+            </div>
+
+            <!-- Screen 3: Results -->
+            <div id="screen-results" class="hidden fade-in">
+                <div class="bg-blue-900 text-white p-8 text-center">
+                    <h2 class="text-3xl font-bold mb-2">Quiz Completed!</h2>
+                    <p class="text-blue-200" id="result-student-info">Student Name - Section</p>
+                </div>
+                
+                <div class="p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200">
+                            <span class="block text-sm font-medium text-gray-500 uppercase tracking-wide">Final Score</span>
+                            <span id="result-score" class="block text-5xl font-extrabold text-blue-600 mt-2">0/50</span>
+                            <span id="result-percentage" class="block text-lg font-medium text-gray-700 mt-1">0%</span>
+                        </div>
+                        <div id="result-tab-box" class="bg-gray-50 rounded-lg p-6 text-center border border-gray-200">
+                            <span class="block text-sm font-medium text-gray-500 uppercase tracking-wide">Tab Switches / Violations</span>
+                            <span id="result-tab-switches" class="block text-5xl font-extrabold text-gray-800 mt-2">0</span>
+                            <span class="block text-sm font-medium text-gray-500 mt-1">Times left quiz window</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 50-Item Quiz Data based on ITSH2301 handouts
+        const quizData = [
+            {
+                question: "Who pioneered Web 1.0 by writing fundamental technologies in 1990?",
+                options: ["Bill Gates", "Mark Zuckerberg", "Tim Berners-Lee", "Steve Jobs"],
+                answer: 2
+            },
+            {
+                question: "Which web generation is built on concepts of decentralization and machine learning?",
+                options: ["Web 1.0", "Web 2.0", "Web 3.0", "Web 4.0"],
+                answer: 2
+            },
+            {
+                question: "What term refers to two or more independent technologies combining to form a new device, like a smartphone?",
+                options: ["Information Technology", "Convergent Technologies", "Social Networking", "Assistive Technology"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is NOT a characteristic of convergent technologies?",
+                options: ["They perform multiple features", "They are strictly standalone devices without internet", "They collect and use data in various formats", "They are interconnected with other devices"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is an example of an assistive technology application used as a screen reader extension on Google Chrome?",
+                options: ["ChromeVox", "Capti", "Discord", "Trello"],
+                answer: 0
+            },
+            {
+                question: "What do search engines use to constantly search the internet and find new sites and links?",
+                options: ["Algorithms", "Indexes", "Web Crawlers (Spiders)", "Social Networks"],
+                answer: 2
+            },
+            {
+                question: "In the context of search engines, what process involves analyzing, organizing, and storing gathered data for quick retrieval?",
+                options: ["Crawl", "Index", "Search", "Rank"],
+                answer: 1
+            },
+            {
+                question: "Which search engine step uses Natural Language Processing (NLP) to understand a user's query?",
+                options: ["Crawl", "Index", "Search", "Rank"],
+                answer: 2
+            },
+            {
+                question: "What type of creative content outlet utilizes a collection of visual representations of data (like charts) with minimal text?",
+                options: ["Blog", "Video", "Infographics", "Vlog"],
+                answer: 2
+            },
+            {
+                question: "Which communication platform is a productivity tool that includes MS Teams and OneDrive?",
+                options: ["Microsoft 365", "Google Workspace", "Dropbox", "Slack"],
+                answer: 0
+            },
+            {
+                question: "Which of the following is an illegal way of pretending to be a legitimate website to trick users?",
+                options: ["Data breach", "Phishing", "Spamming", "Crawling"],
+                answer: 1
+            },
+            {
+                question: "What online security measure requires an OTP, fingerprint, or facial recognition?",
+                options: ["Password Security", "Anti-virus Installation", "Multi-factor Authentication", "Backup Storage"],
+                answer: 2
+            },
+            {
+                question: "According to online etiquette, why should one avoid using all caps and excessive exclamation points?",
+                options: ["To respect privacy", "To ensure proper use of tone", "To avoid misinformation", "To minimize distractions"],
+                answer: 1
+            },
+            {
+                question: "What type of creative content involves written content sharing opinion and knowledge, typically run by an individual or team?",
+                options: ["Infographic", "Blog", "Podcast", "Video"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is NOT an advantage of online business marketplaces over traditional selling?",
+                options: ["Allows the business to function 24/7", "Lessens marketing costs", "Requires expensive physical storefronts", "Serves as an additional source of income"],
+                answer: 2
+            },
+            {
+                question: "Which productivity tool is best used for sorting, organizing, and calculating numerical data?",
+                options: ["Word Processor", "Spreadsheet", "Presentation Program", "Graphic Design Tool"],
+                answer: 1
+            },
+            {
+                question: "What word processor feature removes text from its original position?",
+                options: ["Text Copy", "Paste", "Text Cut", "Text Formatting"],
+                answer: 2
+            },
+            {
+                question: "Which of the following is an example of a spreadsheet application?",
+                options: ["Google Docs", "Microsoft PowerPoint", "Canva", "Microsoft Excel"],
+                answer: 3
+            },
+            {
+                question: "According to Guy Kawasaki, a presentation should have less than how many slides?",
+                options: ["5", "10", "20", "30"],
+                answer: 1
+            },
+            {
+                question: "According to the 10-20-30 rule, what is the maximum duration a presentation should take?",
+                options: ["10 minutes", "20 minutes", "30 minutes", "60 minutes"],
+                answer: 1
+            },
+            {
+                question: "What is the recommended font size for presentations based on Guy Kawasaki's rule?",
+                options: ["10", "20", "30", "40"],
+                answer: 2
+            },
+            {
+                question: "Which graphic design type focuses on planning, conceptualizing, and organizing how online content is displayed?",
+                options: ["Motion Design", "Illustration", "Web Design", "Publication Design"],
+                answer: 2
+            },
+            {
+                question: "Which type of graphic design creates visual outputs such as photographs, drawings, and graphs?",
+                options: ["Illustration", "Web Design", "Advertising Design", "Motion Design"],
+                answer: 0
+            },
+            {
+                question: "What is considered the prime principle and objective of all graphic design?",
+                options: ["Variety", "Unity", "Proportion", "Balance"],
+                answer: 1
+            },
+            {
+                question: "Which graphic design principle manages the order of design elements, providing a visual path for viewers?",
+                options: ["Balance", "Proportion", "Hierarchy", "Variety"],
+                answer: 2
+            },
+            {
+                question: "Which principle refers to the size relationship between elements, such as the height and width of a rectangle?",
+                options: ["Proportion", "Unity", "Proximity", "Repetition"],
+                answer: 0
+            },
+            {
+                question: "Which form of balance places elements with equal visual weight on either side of a layout?",
+                options: ["Asymmetrical", "Symmetrical", "Hierarchical", "Proportional"],
+                answer: 1
+            },
+            {
+                question: "Which support principle involves placing elements close together to suggest similarities?",
+                options: ["Size", "Movement", "Repetition", "Proximity"],
+                answer: 3
+            },
+            {
+                question: "What layout element subdivides a page vertically and horizontally into margins, columns, and space blocks?",
+                options: ["Grid", "Golden Ratio", "Hierarchy", "Fibonacci sequence"],
+                answer: 0
+            },
+            {
+                question: "The Golden Ratio is a proportion roughly equivalent to what number?",
+                options: ["1.114", "1.618", "2.145", "3.141"],
+                answer: 1
+            },
+            {
+                question: "Which sequence of numbers closely replicates the golden section or golden ratio?",
+                options: ["Arithmetic sequence", "Geometric sequence", "Fibonacci sequence", "Prime sequence"],
+                answer: 2
+            },
+            {
+                question: "What skill does a viewer use when reading images and understanding visual cues and symbolism?",
+                options: ["Audience context", "Textual literacy", "Visual literacy", "Creative writing"],
+                answer: 2
+            },
+            {
+                question: "When creating a visual message, which factor dictates that a brochure for graduating seniors wouldn't work for college students?",
+                options: ["Purpose", "Audience", "Context", "Color Scheme"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is a key benefit of visual messaging?",
+                options: ["Increases language barriers", "Requires heavy text reading", "Generates cross-cultural communication", "Reduces attention span"],
+                answer: 2
+            },
+            {
+                question: "For an effective visual message design, why should one use contrasting colors?",
+                options: ["To make the design look cluttered", "To hide typographical errors", "To draw attention to specific and necessary details", "To confuse the audience"],
+                answer: 2
+            },
+            {
+                question: "What type of collaboration happens when everyone exchanges information in real-time through video conferencing and messaging?",
+                options: ["Asynchronous", "Synchronous", "Automated", "Delayed"],
+                answer: 1
+            },
+            {
+                question: "Which of the following is an example of asynchronous collaboration?",
+                options: ["Zoom meeting", "Skype call", "Email conversations", "Live Google Meet"],
+                answer: 2
+            },
+            {
+                question: "What is a common disadvantage of synchronous collaboration?",
+                options: ["It is mostly self-paced", "It takes days to get a response", "It is prone to going off-topic and over time", "It prevents spontaneity of ideas"],
+                answer: 2
+            },
+            {
+                question: "Which online collaboration tool utilizes boards, lists, and cards to keep tasks organized and build workflow?",
+                options: ["Zoom", "Discord", "Trello", "OneDrive"],
+                answer: 2
+            },
+            {
+                question: "What tool helps keep files securely backed up and remotely stored in cloud storage for real-time editing?",
+                options: ["Project Management Tools", "File Sharing Tools", "Shared Calendars", "Video Conferencing Tools"],
+                answer: 1
+            },
+            {
+                question: "Which feature is commonly unique to video conferencing tools compared to basic instant messaging?",
+                options: ["Texting", "Screen sharing and breakout rooms", "Sending emojis", "Uploading profile pictures"],
+                answer: 1
+            },
+            {
+                question: "What is the process of finding, thoughtfully organizing, and sharing information relevant to a primary audience?",
+                options: ["Content Curation", "Data Indexing", "Web Crawling", "Content Deletion"],
+                answer: 0
+            },
+            {
+                question: "Which content curation strategy involves adding your own reflections to the shared content?",
+                options: ["Socializing", "Personalized Thoughts", "Choosing the Correct Content", "Publishing at the Right Time"],
+                answer: 1
+            },
+            {
+                question: "Why is it often ideal to publish curated content in the morning?",
+                options: ["Because no one uses social media at night", "It creates a point of discussion for the whole day", "Because the internet is faster", "It avoids copyright issues"],
+                answer: 1
+            },
+            {
+                question: "Which content curation tool feeds a list of the most shared content related to a subject using a keyword or domain?",
+                options: ["Pocket", "Flipboard", "Feedly", "Buzzsumo"],
+                answer: 3
+            },
+            {
+                question: "Which content curation tool acts as a plugin to store a significant amount of relevant content for later use, acting like a bookmark?",
+                options: ["Buzzsumo", "Pocket", "Pinterest", "Feedly"],
+                answer: 1
+            },
+            {
+                question: "Which tool lets users easily create a 'mini magazine' for their audience by adding rich content?",
+                options: ["Flipboard", "Dropbox", "Slack", "Trello"],
+                answer: 0
+            },
+            {
+                question: "What content curation tool effortlessly collects and organizes content from publications, tweets, blogs, and YouTube channels?",
+                options: ["Pocket", "Pinterest", "Feedly", "Buzzsumo"],
+                answer: 2
+            },
+            {
+                question: "Which nature/purpose of online platforms enables powerful messages addressing social and political concerns to spread widely?",
+                options: ["Social empowerment", "Diverse business models", "Search engine indexing", "Asynchronous editing"],
+                answer: 0
+            },
+            {
+                question: "What is an example of an instant messaging tool widely used for online collaboration by the younger generation for its channels and groups?",
+                options: ["Trello", "Dropbox", "Discord", "Pocket"],
+                answer: 2
+            }
+        ];
+
+        // State Variables
+        let studentName = "";
+        let studentSection = "";
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let isQuizActive = false;
+        let isFinished = false;
+        let tabSwitchCount = 0;
+
+        // DOM Elements
+        const screenRegistration = document.getElementById('screen-registration');
+        const screenQuiz = document.getElementById('screen-quiz');
+        const screenResults = document.getElementById('screen-results');
+        const warningModal = document.getElementById('warning-modal');
+        const nextBtn = document.getElementById('next-btn');
+        const optionsContainer = document.getElementById('options-container');
+
+        // State Management Functions
+        function saveProgress() {
+            const state = {
+                studentName,
+                studentSection,
+                currentQuestionIndex,
+                score,
+                userAnswers,
+                isQuizActive,
+                isFinished,
+                tabSwitchCount
+            };
+            localStorage.setItem('ictQuizState', JSON.stringify(state));
+        }
+
+        function loadProgress() {
+            const savedState = localStorage.getItem('ictQuizState');
+            if (savedState) {
+                const state = JSON.parse(savedState);
+                studentName = state.studentName;
+                studentSection = state.studentSection;
+                currentQuestionIndex = state.currentQuestionIndex;
+                score = state.score;
+                userAnswers = state.userAnswers;
+                isQuizActive = state.isQuizActive;
+                isFinished = state.isFinished || false;
+                tabSwitchCount = state.tabSwitchCount;
+
+                if (isQuizActive) {
+                    document.getElementById('tab-counter-badge').classList.remove('hidden');
+                    document.getElementById('tab-counter-badge').classList.add('flex');
+                    document.getElementById('tab-count-display').innerText = tabSwitchCount;
+                    
+                    screenRegistration.classList.add('hidden');
+                    screenQuiz.classList.remove('hidden');
+                    screenQuiz.classList.add('flex');
+                    
+                    loadQuestion();
+                } else if (isFinished) {
+                    screenRegistration.classList.add('hidden');
+                    screenResults.classList.remove('hidden');
+                    renderResults();
+                }
+            }
+        }
+
+        // Functions
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name').value.trim();
+            const sectionInput = document.getElementById('student-section').value.trim();
+            
+            if (!nameInput || !sectionInput) {
+                document.getElementById('reg-error').classList.remove('hidden');
+                return;
+            }
+
+            studentName = nameInput;
+            studentSection = sectionInput;
+            isQuizActive = true;
+            isFinished = false;
+            
+            saveProgress(); // Save initial progress
+            
+            // Show badge
+            document.getElementById('tab-counter-badge').classList.remove('hidden');
+            document.getElementById('tab-counter-badge').classList.add('flex');
+
+            screenRegistration.classList.add('hidden');
+            screenQuiz.classList.remove('hidden');
+            screenQuiz.classList.add('flex');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const questionData = quizData[currentQuestionIndex];
+            
+            // Update Header
+            document.getElementById('question-tracker').innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            document.getElementById('question-text').innerText = questionData.question;
+            
+            // Update Progress Bar
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Render Options
+            optionsContainer.innerHTML = "";
+            questionData.options.forEach((option, index) => {
+                const optId = `option-${index}`;
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = "relative flex items-start";
+                
+                const input = document.createElement('input');
+                input.type = "radio";
+                input.name = "quiz-option";
+                input.id = optId;
+                input.value = index;
+                input.className = "hidden";
+                input.onchange = () => { nextBtn.disabled = false; };
+                
+                const label = document.createElement('label');
+                label.htmlFor = optId;
+                label.className = "option-label w-full border border-gray-300 rounded-lg p-4 cursor-pointer flex items-center shadow-sm text-gray-700 bg-white";
+                
+                const letterBox = document.createElement('span');
+                letterBox.className = "h-8 w-8 rounded bg-gray-100 text-gray-600 font-bold flex items-center justify-center mr-4 flex-shrink-0";
+                letterBox.innerText = String.fromCharCode(65 + index); // A, B, C, D
+                
+                const textSpan = document.createElement('span');
+                textSpan.className = "text-base font-medium";
+                textSpan.innerText = option;
+
+                label.appendChild(letterBox);
+                label.appendChild(textSpan);
+                
+                wrapper.appendChild(input);
+                wrapper.appendChild(label);
+                
+                optionsContainer.appendChild(wrapper);
+            });
+
+            nextBtn.disabled = true;
+            
+            // Change button text on last question
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerText = "Submit Quiz";
+            }
+        }
+
+        function nextQuestion() {
+            const selectedOption = document.querySelector('input[name="quiz-option"]:checked');
+            if (!selectedOption) return;
+
+            const selectedAnswer = parseInt(selectedOption.value);
+            userAnswers.push(selectedAnswer);
+
+            if (selectedAnswer === quizData[currentQuestionIndex].answer) {
+                score++;
+            }
+
+            currentQuestionIndex++;
+            saveProgress(); // Save progress after each answer
+
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            isQuizActive = false; // Stop counting tab switches
+            isFinished = true;
+            
+            saveProgress(); // Save final state
+            
+            // Update Progress bar to 100
+            document.getElementById('progress-bar').style.width = "100%";
+            
+            setTimeout(() => {
+                screenQuiz.classList.add('hidden');
+                screenQuiz.classList.remove('flex');
+                screenResults.classList.remove('hidden');
+                document.getElementById('tab-counter-badge').classList.add('hidden');
+                
+                renderResults();
+            }, 300);
+        }
+
+        function renderResults() {
+            document.getElementById('result-student-info').innerText = `${studentName} • ${studentSection}`;
+            document.getElementById('result-score').innerText = `${score} / ${quizData.length}`;
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            document.getElementById('result-percentage').innerText = `${percentage}%`;
+            
+            document.getElementById('result-tab-switches').innerText = tabSwitchCount;
+            if (tabSwitchCount > 0) {
+                document.getElementById('result-tab-box').classList.remove('bg-gray-50', 'border-gray-200');
+                document.getElementById('result-tab-box').classList.add('bg-red-50', 'border-red-300');
+                document.getElementById('result-tab-switches').classList.remove('text-gray-800');
+                document.getElementById('result-tab-switches').classList.add('text-red-600');
+            }
+        }
+
+        // --- Anti-Cheat and Visibility Handlers ---
+        
+        // Disable Right-Click
+        document.addEventListener('contextmenu', event => event.preventDefault());
+
+        // Disable Inspect Element and View Source Shortcuts
+        document.addEventListener('keydown', event => {
+            // Prevent F12
+            if (event.key === 'F12') {
+                event.preventDefault();
+            }
+            // Prevent Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+            if (event.ctrlKey && event.shiftKey && (event.key === 'I' || event.key === 'i' || event.key === 'J' || event.key === 'j' || event.key === 'C' || event.key === 'c')) {
+                event.preventDefault();
+            }
+            // Prevent Ctrl+U (View Source)
+            if (event.ctrlKey && (event.key === 'U' || event.key === 'u')) {
+                event.preventDefault();
+            }
+        });
+
+        // Tab Visibility / Window Unfocus Logic
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && isQuizActive) {
+                tabSwitchCount++;
+                document.getElementById('tab-count-display').innerText = tabSwitchCount;
+                saveProgress(); // Save state when violation occurs
+                warningModal.classList.remove('hidden');
+            }
+        });
+
+        function closeWarningModal() {
+            warningModal.classList.add('hidden');
+        }
+
+        // Initialize state check on page load
+        window.onload = loadProgress;
+
+    </script>
+</body>
+</html>
